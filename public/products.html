@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits - 1000 TEK Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>1000 TEK Admin</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/products" class="nav-item active">
+                    <span class="icon">📦</span>
+                    <span>Produits</span>
+                </a>
+                <a href="/admin/commandes" class="nav-item">
+                    <span class="icon">🛒</span>
+                    <span>Commandes</span>
+                </a>
+                <a href="/admin/clients" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>Clients</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Paramètres</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="logout-btn" id="logoutBtn">
+                    <span>🚪</span> Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1>Gestion des Produits</h1>
+                    <p>Créer, modifier et supprimer des produits</p>
+                </div>
+                <button class="btn-primary" id="addProductBtn">
+                    <span>➕</span> Ajouter un produit
+                </button>
+            </header>
+
+            <!-- Products Table -->
+            <div class="table-container">
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Chargement des produits...</p>
+                </div>
+
+                <table id="productsTable" class="products-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Nom</th>
+                            <th>Catégorie</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <!-- Products will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Ajouter un produit</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-group">
+                    <label for="productName">Nom du produit *</label>
+                    <input type="text" id="productName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCategory">Catégorie *</label>
+                        <select id="productCategory" required>
+                            <option value="">Sélectionner...</option>
+                            <option value="laptop">Laptop</option>
+                            <option value="pc">PC de Bureau</option>
+                            <option value="informatique">Accessoires Informatique</option>
+                            <option value="telephonie">Téléphonie</option>
+                            <option value="tv">TV & Vidéo</option>
+                            <option value="audio">Audio</option>
+                            <option value="electromenager">Électroménager</option>
+                            <option value="securite">Sécurité</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productBrand">Marque *</label>
+                        <input type="text" id="productBrand" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPrice">Prix (TND) *</label>
+                        <input type="number" id="productPrice" step="0.001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productRating">Note</label>
+                        <input type="number" id="productRating" min="0" max="5" step="0.1" value="4.0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productImage">URL de l'image *</label>
+                    <input type="text" id="productImage" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDescription">Description *</label>
+                    <textarea id="productDescription" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="productInStock" checked>
+                        <span>En stock</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/products.js"></script>
+</body>
+</html>

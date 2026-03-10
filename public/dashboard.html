@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - 1000 TEK Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>1000 TEK Admin</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="/admin/dashboard" class="nav-item active">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/products" class="nav-item">
+                    <span class="icon">📦</span>
+                    <span>Produits</span>
+                </a>
+                <a href="/admin/commandes" class="nav-item">
+                    <span class="icon">🛒</span>
+                    <span>Commandes</span>
+                </a>
+                <a href="/admin/clients" class="nav-item">
+                    <span class="icon">👥</span>
+                    <span>Clients</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Paramètres</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <span class="user-avatar">👤</span>
+                    <div class="user-details">
+                        <p class="user-name" id="userName">Admin</p>
+                        <p class="user-role" id="userRole">admin</p>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <span>🚪</span> Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Dashboard</h1>
+                <p>Bienvenue dans votre espace administrateur</p>
+            </header>
+
+            <!-- Loading State -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement des statistiques...</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div id="statsGrid" class="stats-grid" style="display: none;">
+                <!-- Stats will be dynamically inserted here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Actions Rapides</h2>
+                <div class="actions-grid">
+                    <a href="/admin/products?action=new" class="action-btn">
+                        <span class="action-icon">➕</span>
+                        <span>Ajouter un produit</span>
+                    </a>
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">📋</span>
+                        <span>Voir les commandes</span>
+                    </a>
+                    <a href="/admin/products" class="action-btn">
+                        <span class="action-icon">📦</span>
+                        <span>Gérer les produits</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Products -->
+            <div class="recent-section">
+                <h2>Produits Récents</h2>
+                <div id="recentProducts" class="recent-products">
+                    <!-- Recent products will be inserted here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
