@@ -64,20 +64,20 @@
     </style>
 </head>
 <body>
-    <div class="sidebar">
+     <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
         <div class="logo">1000 TEK</div>
         <ul>
             <li><a href="/admin/dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
             <li><a href="/admin/products"><i class="fas fa-box"></i> <span>Produits</span></a></li>
-            <li><a href="/admin/commandes"><i class="fas fa-shopping-cart"></i> <span>Commandes</span></a></li>
-            <li class="active"><a href="/admin/clients"><i class="fas fa-users"></i> <span>Utilisateurs</span></a></li>
-            <li><a href="/admin/settings"><i class="fas fa-cog"></i> <span>Paramètres</span></a></li>
+            <li class="active"><a href="/admin/commandes"><i class="fas fa-shopping-cart"></i> <span>Commandes</span></a></li>
+            <li><a href="/admin/clients"><i class="fas fa-users"></i> <span>Clients</span></a></li>
         </ul>
         <div class="logout">
             <a href="#" onclick="Admin.logout()"><i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span></a>
         </div>
     </div>
-
     <div class="main-content">
         <header>
             <h1><i class="fas fa-user-shield"></i> Gestion des Utilisateurs</h1>
@@ -92,29 +92,6 @@
 
         <div class="content-area">
             <!-- Role Statistics -->
-            <div class="role-stats">
-                <div class="role-stat-card">
-                    <div class="count" id="adminCount">0</div>
-                    <div class="label">Administrateurs</div>
-                </div>
-                <div class="role-stat-card">
-                    <div class="count" id="managerCount">0</div>
-                    <div class="label">Managers</div>
-                </div>
-                <div class="role-stat-card">
-                    <div class="count" id="editorCount">0</div>
-                    <div class="label">Éditeurs</div>
-                </div>
-                <div class="role-stat-card">
-                    <div class="count" id="userCount">0</div>
-                    <div class="label">Utilisateurs</div>
-                </div>
-                <div class="role-stat-card">
-                    <div class="count" id="customerCount">0</div>
-                    <div class="label">Clients</div>
-                </div>
-            </div>
-
             <!-- Search and Actions -->
             <div class="card" style="margin-bottom: 20px;">
                 <div style="display: flex; gap: 15px; align-items: center;">
@@ -124,18 +101,7 @@
                                placeholder="Rechercher par nom, email ou rôle..." 
                                class="form-input"
                                style="flex-grow: 1;">
-                        <select id="roleFilter" class="form-input" style="width: 200px;">
-                            <option value="">Tous les rôles</option>
-                            <option value="admin">Administrateurs</option>
-                            <option value="manager">Managers</option>
-                            <option value="editor">Éditeurs</option>
-                            <option value="user">Utilisateurs</option>
-                            <option value="customer">Clients</option>
-                        </select>
                     </div>
-                    <button onclick="ClientsManager.addClient()" class="btn btn-primary">
-                        <i class="fas fa-user-plus"></i> Nouvel Utilisateur
-                    </button>
                 </div>
             </div>
 
@@ -162,9 +128,6 @@
                     <i class="fas fa-users" style="font-size: 48px; margin-bottom: 20px;"></i>
                     <h3>Aucun utilisateur trouvé</h3>
                     <p>Les utilisateurs apparaîtront ici lorsqu'ils s'inscriront</p>
-                    <button onclick="ClientsManager.addClient()" class="btn btn-primary" style="margin-top: 20px;">
-                        <i class="fas fa-user-plus"></i> Ajouter un utilisateur
-                    </button>
                 </div>
             </div>
         </div>

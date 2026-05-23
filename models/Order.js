@@ -4,7 +4,28 @@ class Order {
   static async findAll(filters = {}) {
     let sql = `
       SELECT 
-        c.*,
+        c.id,
+        c.order_number,
+        c.user_id,
+        c.total,
+        c.subtotal,
+        c.tax,
+        c.shipping,
+        c.delivery_method,
+        c.status,
+        c.payment_method,
+        c.payment_status,
+        c.customer_name,
+        c.customer_email,
+        c.customer_phone,
+        c.customer_address,
+        c.customer_city,
+        c.customer_postal_code,
+        c.notes,
+        c.created_at,
+        c.updated_at,
+        COALESCE(c.customer_name, u.name, 'N/A') as display_name,
+        COALESCE(c.customer_email, u.email, 'N/A') as display_email,
         u.name as user_name,
         u.email as user_email
       FROM commandes c
@@ -28,7 +49,17 @@ class Order {
           reject(err);
         } else {
           console.log(`✅ Found ${results.length} orders`);
-          resolve(results);
+          // Format results for frontend compatibility
+          const formattedResults = results.map(row => ({
+            ...row,
+            total: parseFloat(row.total) || 0,
+            subtotal: parseFloat(row.subtotal) || 0,
+            tax: parseFloat(row.tax) || 0,
+            shipping: parseFloat(row.shipping) || 0,
+            customer_name: row.customer_name || row.display_name || 'Client',
+            customer_email: row.customer_email || row.display_email || 'N/A'
+          }));
+          resolve(formattedResults);
         }
       });
     });
@@ -37,7 +68,28 @@ class Order {
   static async findById(id) {
     const orderSql = `
       SELECT 
-        c.*,
+        c.id,
+        c.order_number,
+        c.user_id,
+        c.total,
+        c.subtotal,
+        c.tax,
+        c.shipping,
+        c.delivery_method,
+        c.status,
+        c.payment_method,
+        c.payment_status,
+        c.customer_name,
+        c.customer_email,
+        c.customer_phone,
+        c.customer_address,
+        c.customer_city,
+        c.customer_postal_code,
+        c.notes,
+        c.created_at,
+        c.updated_at,
+        COALESCE(c.customer_name, u.name, 'N/A') as display_name,
+        COALESCE(c.customer_email, u.email, 'N/A') as display_email,
         u.name as user_name,
         u.email as user_email
       FROM commandes c
@@ -54,9 +106,28 @@ class Order {
           resolve(null);
         } else {
           const order = results[0];
-          
+
+          // Format order data
+          order.total = parseFloat(order.total) || 0;
+          order.subtotal = parseFloat(order.subtotal) || 0;
+          order.tax = parseFloat(order.tax) || 0;
+          order.shipping = parseFloat(order.shipping) || 0;
+          order.customer_name = order.customer_name || order.display_name;
+          order.customer_email = order.customer_email || order.display_email;
+
           try {
-            order.items = await this.getOrderItems(id);
+            // Get order items with product details
+            const items = await this.getOrderItems(id);
+            order.items = items;
+
+            // Calculate totals if not present
+            if (order.subtotal === 0 && items.length > 0) {
+              order.subtotal = items.reduce((sum, item) =>
+                sum + (parseFloat(item.quantity) * parseFloat(item.unit_price)), 0
+              );
+              order.total = order.subtotal + (order.tax || 0) + (order.shipping || 0);
+            }
+
             resolve(order);
           } catch (error) {
             reject(error);
@@ -66,13 +137,71 @@ class Order {
     });
   }
 
+  static async findByUserId(userId) {
+    const sql = `
+      SELECT 
+        c.id,
+        c.order_number,
+        c.user_id,
+        c.total,
+        c.subtotal,
+        c.tax,
+        c.shipping,
+        c.delivery_method,
+        c.status,
+        c.payment_method,
+        c.payment_status,
+        c.customer_name,
+        c.customer_email,
+        c.customer_phone,
+        c.customer_address,
+        c.customer_city,
+        c.customer_postal_code,
+        c.notes,
+        c.created_at,
+        c.updated_at,
+        COALESCE(c.customer_name, u.name, 'N/A') as display_name,
+        COALESCE(c.customer_email, u.email, 'N/A') as display_email,
+        u.name as user_name,
+        u.email as user_email
+      FROM commandes c
+      LEFT JOIN users u ON c.user_id = u.id
+      WHERE c.user_id = ?
+      ORDER BY c.created_at DESC
+    `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [userId], (err, results) => {
+        if (err) {
+          console.error('Error in findByUserId:', err);
+          reject(err);
+        } else {
+          const formattedOrders = results.map(row => ({
+            ...row,
+            total: parseFloat(row.total) || 0,
+            subtotal: parseFloat(row.subtotal) || 0,
+            tax: parseFloat(row.tax) || 0,
+            shipping: parseFloat(row.shipping) || 0,
+            customer_name: row.customer_name || row.display_name,
+            customer_email: row.customer_email || row.display_email
+          }));
+          resolve(formattedOrders);
+        }
+      });
+    });
+  }
+
   static async getOrderItems(orderId) {
     const sql = `
       SELECT 
-        ci.*,
-        p.name as product_name,
-        p.price as unit_price,
-        p.image as product_image
+        ci.id,
+        ci.commande_id as order_id,
+        ci.product_id,
+        ci.quantity,
+        COALESCE(p.name, 'Produit') as product_name,
+        COALESCE(p.price, 0) as unit_price,
+        p.image as product_image,
+        (ci.quantity * COALESCE(p.price, 0)) as total_price
       FROM commande_items ci
       LEFT JOIN products p ON ci.product_id = p.id
       WHERE ci.commande_id = ?
@@ -84,9 +213,15 @@ class Order {
           console.error('Error in getOrderItems:', err);
           reject(err);
         } else {
+          // Format items for frontend compatibility
           const items = results.map(item => ({
-            ...item,
-            total_price: parseFloat(item.quantity || 0) * parseFloat(item.unit_price || 0)
+            id: item.id,
+            product_id: item.product_id,
+            product_name: item.product_name || 'Produit',
+            quantity: parseInt(item.quantity) || 1,
+            unit_price: parseFloat(item.unit_price) || 0,
+            total_price: parseFloat(item.total_price) || 0,
+            image: item.product_image
           }));
           resolve(items);
         }
@@ -95,42 +230,59 @@ class Order {
   }
 
   static async create(orderData) {
-    const { 
-      user_id, 
-      total, 
-      subtotal, 
-      tax, 
-      shipping, 
-      delivery_method, 
+    const {
+      user_id,
+      total,
+      subtotal,
+      tax,
+      shipping,
+      delivery_method,
       payment_method,
       customer_info,
       notes,
-      products 
+      products
     } = orderData;
 
     return new Promise((resolve, reject) => {
-      // Generate order number
-      const year = new Date().getFullYear();
-      const timestamp = Date.now().toString().slice(-6);
-      const orderNumber = `CMD-${year}-${timestamp}`;
+      // Generate unique order number
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+      const orderNumber = `CMD-${year}${month}${day}-${random}`;
 
       const sql = `
-        INSERT INTO commandes 
-        (order_number, user_id, total, subtotal, tax, shipping, delivery_method, 
-         status, payment_method, payment_status, 
-         customer_name, customer_email, customer_phone, 
-         customer_address, customer_city, customer_postal_code, 
-         notes, created_at) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+        INSERT INTO commandes (
+          order_number, 
+          user_id, 
+          total, 
+          subtotal, 
+          tax, 
+          shipping, 
+          delivery_method, 
+          status, 
+          payment_method, 
+          payment_status, 
+          customer_name, 
+          customer_email, 
+          customer_phone, 
+          customer_address, 
+          customer_city, 
+          customer_postal_code, 
+          notes, 
+          created_at, 
+          updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `;
 
       const values = [
         orderNumber,
         user_id || null,
-        total || 0,
-        subtotal || 0,
-        tax || 0,
-        shipping || 0,
+        parseFloat(total) || 0,
+        parseFloat(subtotal) || 0,
+        parseFloat(tax) || 0,
+        parseFloat(shipping) || 0,
         delivery_method || 'delivery',
         'pending',
         payment_method || 'cash',
@@ -175,25 +327,28 @@ class Order {
 
   static async addOrderItem(commandeId, product) {
     return new Promise((resolve, reject) => {
-      db.query(
-        'INSERT INTO commande_items (commande_id, product_id, quantity) VALUES (?, ?, ?)',
-        [commandeId, product.id, product.qty || 1],
-        (err, result) => {
-          if (err) {
-            console.error('Error adding order item:', err);
-            reject(err);
-          } else {
-            console.log('✅ Order item added:', product.id);
-            resolve(result);
-          }
+      const quantity = product.quantity || product.qty || 1;
+
+      const sql = `
+        INSERT INTO commande_items (commande_id, product_id, quantity) 
+        VALUES (?, ?, ?)
+      `;
+
+      db.query(sql, [commandeId, product.id, quantity], (err, result) => {
+        if (err) {
+          console.error('Error adding order item:', err);
+          reject(err);
+        } else {
+          console.log('✅ Order item added:', { product_id: product.id, quantity });
+          resolve(result);
         }
-      );
+      });
     });
   }
 
   static async updateStatus(id, status, paymentStatus = null) {
     return new Promise((resolve, reject) => {
-      let sql = 'UPDATE commandes SET status = ?';
+      let sql = 'UPDATE commandes SET status = ?, updated_at = NOW()';
       const params = [status];
 
       if (paymentStatus) {
@@ -209,7 +364,7 @@ class Order {
           console.error('Error updating status:', err);
           reject(err);
         } else {
-          console.log('✅ Order status updated:', id, status);
+          console.log('✅ Order status updated:', { id, status });
           resolve(result);
         }
       });
@@ -244,11 +399,14 @@ class Order {
       const sql = `
         SELECT 
           COUNT(*) as total_orders,
-          SUM(total) as total_revenue,
-          AVG(total) as avg_order,
-          SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_orders,
-          SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed_orders,
-          SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered_orders
+          COALESCE(SUM(total), 0) as total_revenue,
+          COALESCE(AVG(total), 0) as avg_order_value,
+          SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
+          SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed,
+          SUM(CASE WHEN status = 'processing' THEN 1 ELSE 0 END) as processing,
+          SUM(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END) as shipped,
+          SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) as delivered,
+          SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled
         FROM commandes
       `;
 
@@ -258,6 +416,20 @@ class Order {
           reject(err);
         } else {
           resolve(results[0]);
+        }
+      });
+    });
+  }
+  static async getTotalOrders() {
+    return new Promise((resolve, reject) => {
+      const sql = 'SELECT COUNT(*) as total FROM commandes';
+
+      db.query(sql, (err, results) => {
+        if (err) {
+          console.error('Error:', err);
+          reject(err);
+        } else {
+          resolve(results[0].total);
         }
       });
     });

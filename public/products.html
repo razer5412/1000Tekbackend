@@ -5,45 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produits - 1000 TEK Admin</title>
     <link rel="stylesheet" href="/css/admin.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>1000 TEK Admin</h2>
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="/admin/dashboard" class="nav-item">
-                    <span class="icon">📊</span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="/admin/products" class="nav-item active">
-                    <span class="icon">📦</span>
-                    <span>Produits</span>
-                </a>
-                <a href="/admin/commandes" class="nav-item">
-                    <span class="icon">🛒</span>
-                    <span>Commandes</span>
-                </a>
-                <a href="/admin/clients" class="nav-item">
-                    <span class="icon">👥</span>
-                    <span>Clients</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <span class="icon">⚙️</span>
-                    <span>Paramètres</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="user-info" id="userInfo"></div>
-                <button class="logout-btn" id="logoutBtn">
-                    <span>🚪</span> Déconnexion
-                </button>
-            </div>
-        </aside>
+        <div class="sidebar">
+        <div class="logo">1000 TEK</div>
+        <ul>
+            <li><a href="/admin/dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="/admin/products"><i class="fas fa-box"></i> <span>Produits</span></a></li>
+            <li class="active"><a href="/admin/commandes"><i class="fas fa-shopping-cart"></i> <span>Commandes</span></a></li>
+            <li><a href="/admin/clients"><i class="fas fa-users"></i> <span>Clients</span></a></li>
+        </ul>
+        <div class="logout">
+            <a href="#" onclick="Admin.logout()"><i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span></a>
+        </div>
+    </div>
 
         <!-- Main Content -->
         <main class="main-content">

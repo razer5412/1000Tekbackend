@@ -1,6 +1,7 @@
 const Product = require('../models/product');
 const Category = require('../models/category');
 const User = require('../models/user');
+const Order= require('../models/Order');
 
 class StatsController {
   // Get dashboard statistics
@@ -13,6 +14,7 @@ class StatsController {
       const totalCategories = await Category.count();
       const totalUsers = await User.count();
       const recentProducts = await Product.findAll({ limit: 5 });
+      const total_orders=await Order.findAll();
 
       const stats = {
         totalProducts,
@@ -21,7 +23,8 @@ class StatsController {
         totalValue,
         totalCategories,
         totalUsers,
-        recentProducts
+        recentProducts,
+        total_orders
       };
 
       res.json(stats);

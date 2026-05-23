@@ -1,8 +1,8 @@
+// middleware/auth.js - final clean version
 const jwt = require('jsonwebtoken');
 
-const SECRET_KEY = process.env.JWT_SECRET || 'change-this-secret-key-in-production';
+const SECRET_KEY = 'change-this-secret-key-in-production';
 
-// Authenticate JWT token
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
@@ -20,7 +20,6 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
-// Require specific role
 const requireRole = (role) => {
   return (req, res, next) => {
     if (!req.user || req.user.role !== role) {
@@ -30,4 +29,4 @@ const requireRole = (role) => {
   };
 };
 
-module.exports = { authenticateToken, requireRole };
+module.exports = { authenticateToken, requireRole, SECRET_KEY };

@@ -5,52 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - 1000 TEK Admin</title>
     <link rel="stylesheet" href="/css/admin.css">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>1000 TEK Admin</h2>
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="/admin/dashboard" class="nav-item active">
-                    <span class="icon">📊</span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="/admin/products" class="nav-item">
-                    <span class="icon">📦</span>
-                    <span>Produits</span>
-                </a>
-                <a href="/admin/commandes" class="nav-item">
-                    <span class="icon">🛒</span>
-                    <span>Commandes</span>
-                </a>
-                <a href="/admin/clients" class="nav-item">
-                    <span class="icon">👥</span>
-                    <span>Clients</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <span class="icon">⚙️</span>
-                    <span>Paramètres</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="user-info" id="userInfo">
-                    <span class="user-avatar">👤</span>
-                    <div class="user-details">
-                        <p class="user-name" id="userName">Admin</p>
-                        <p class="user-role" id="userRole">admin</p>
-                    </div>
-                </div>
-                <button class="logout-btn" id="logoutBtn">
-                    <span>🚪</span> Déconnexion
-                </button>
-            </div>
-        </aside>
-
+       <div class="sidebar">
+        <div class="logo">1000 TEK</div>
+        <ul>
+            <li><a href="/admin/dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="/admin/products"><i class="fas fa-box"></i> <span>Produits</span></a></li>
+            <li class="active"><a href="/admin/commandes"><i class="fas fa-shopping-cart"></i> <span>Commandes</span></a></li>
+            <li><a href="/admin/clients"><i class="fas fa-users"></i> <span>Clients</span></a></li>
+        </ul>
+        <div class="logout">
+            <a href="/admin/" onclick="Admin.logout()"><i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span></a>
+        </div>
+    </div>
         <!-- Main Content -->
         <main class="main-content">
             <header class="page-header">
@@ -68,6 +40,25 @@
             <div id="statsGrid" class="stats-grid" style="display: none;">
                 <!-- Stats will be dynamically inserted here -->
             </div>
+             <div class="dashboard-charts">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">repartition ders produits</h2>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="pieChart" role="img" aria-label="Diagramme circulaire de répartition">
+                            En attente: 35%, Expédiées: 42%, Livrées: 15%, Annulées: 8%
+                        </canvas>
+                        <div class="chart-center-label">
+                            <div class="center-number" id="centerNum">247</div>
+                            <div class="center-subtitle" id="centerSub">commandes</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-legend" id="chartLegend"></div>
+                </div>
+            </div>
 
             <!-- Quick Actions -->
             <div class="quick-actions">
@@ -77,7 +68,7 @@
                         <span class="action-icon">➕</span>
                         <span>Ajouter un produit</span>
                     </a>
-                    <a href="#" class="action-btn">
+                    <a href="/admin/commandes" class="action-btn">
                         <span class="action-icon">📋</span>
                         <span>Voir les commandes</span>
                     </a>
@@ -90,7 +81,6 @@
 
             <!-- Recent Products -->
             <div class="recent-section">
-                <h2>Produits Récents</h2>
                 <div id="recentProducts" class="recent-products">
                     <!-- Recent products will be inserted here -->
                 </div>
@@ -99,5 +89,6 @@
     </div>
 
     <script src="/js/dashboard.js"></script>
+    
 </body>
 </html>

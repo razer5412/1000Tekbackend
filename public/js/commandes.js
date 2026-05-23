@@ -33,9 +33,9 @@ const CommandesManager = {
   async loadOrders(status = '') {
     try {
       Admin.showLoading('Chargement des commandes...');
-      
+
       const url = status ? `http://localhost:3000/api/commandes?status=${status}` : 'http://localhost:3000/api/commandes';
-      
+
       const response = await fetch(url, {
         headers: {
           'Authorization': `Bearer ${Admin.token}`
@@ -46,7 +46,7 @@ const CommandesManager = {
 
       this.orders = await response.json();
       this.renderOrders();
-      
+
     } catch (error) {
       console.error('Error loading orders:', error);
       Admin.showError('Erreur lors du chargement des commandes');
@@ -80,11 +80,6 @@ const CommandesManager = {
           <small style="color: #718096;">${order.customer_email || order.user_email || 'N/A'}</small>
         </td>
         <td>${order.total.toFixed(3)} TND</td>
-        <td>
-          <span class="delivery-badge delivery-${order.delivery_method || 'delivery'}">
-            ${order.delivery_method === 'pickup' ? '🏪 Retrait' : '🚚 Livraison'}
-          </span>
-        </td>
         <td>
           <select 
             class="status-select status-${order.status}" 
@@ -153,11 +148,11 @@ const CommandesManager = {
 
       if (!response.ok) throw new Error('Erreur lors de la mise à jour');
 
-      const message = newStatus === 'confirmed' 
+      const message = newStatus === 'confirmed'
         ? '✅ Commande confirmée! Email envoyé au client.'
         : newStatus === 'cancelled'
-        ? '❌ Commande annulée. Email envoyé au client.'
-        : '✅ Statut mis à jour avec succès!';
+          ? '❌ Commande annulée. Email envoyé au client.'
+          : '✅ Statut mis à jour avec succès!';
 
       Admin.showSuccess(message);
       this.loadOrders(this.currentFilter);
@@ -274,12 +269,12 @@ const CommandesManager = {
 
   getStatusText(status) {
     const statusTexts = {
-      'pending': '⏳ En attente',
-      'confirmed': '✅ Confirmée',
-      'processing': '🔄 En traitement',
-      'shipped': '🚚 Expédiée',
-      'delivered': '📦 Livrée',
-      'cancelled': '❌ Annulée'
+      'pending': ' En attente',
+      'confirmed': 'Confirmée',
+      'processing': ' En traitement',
+      'shipped': ' Expédiée',
+      'delivered': ' Livrée',
+      'cancelled': ' Annulée'
     };
     return statusTexts[status] || status;
   },
@@ -317,7 +312,7 @@ const CommandesManager = {
       return;
     }
 
-    const filteredOrders = this.orders.filter(order => 
+    const filteredOrders = this.orders.filter(order =>
       order.id.toString().includes(searchTerm) ||
       (order.order_number && order.order_number.toLowerCase().includes(searchTerm)) ||
       (order.customer_name && order.customer_name.toLowerCase().includes(searchTerm)) ||
@@ -376,9 +371,20 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Close modal
-document.getElementById('closeModal')?.addEventListener('click', () => {
-  document.getElementById('orderModal').style.display = 'none';
-});
+const closeModalButton = document.getElementById('closeModal');
+const orderModal = document.getElementById('orderModal');
+
+if (closeModalButton && orderModal) {
+  closeModalButton.addEventListener('click', () => {
+    orderModal.style.display = 'none';
+  });
+
+  orderModal.addEventListener('click', (event) => {
+    if (event.target === orderModal) {
+      orderModal.style.display = 'none';
+    }
+  });
+}
 
 window.onclick = (event) => {
   const modal = document.getElementById('orderModal');

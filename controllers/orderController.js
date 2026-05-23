@@ -11,17 +11,38 @@ class OrderController {
 
       const orders = await Order.findAll(filters);
       console.log(`✅ ${orders.length} commandes chargées`);
-      
+
       res.json(orders);
     } catch (err) {
       console.error('❌ Error fetching orders:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error fetching orders',
-        error: err.message 
+        error: err.message
       });
     }
   }
+  static async getByUser(req, res) {
+    try {
+      const userId = parseInt(req.params.id, 10);
 
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+
+      if (req.user.id !== userId && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Forbidden: cannot access orders for another user' });
+      }
+
+      const orders = await Order.findByUserId(userId);
+      res.status(200).json(orders);
+    } catch (error) {
+      console.error('Error fetching user orders:', error);
+      res.status(500).json({
+        message: 'Error fetching user orders',
+        error: error.message
+      });
+    }
+  }
   // Get single order with items
   static async getById(req, res) {
     try {
@@ -35,26 +56,26 @@ class OrderController {
       res.json(order);
     } catch (err) {
       console.error('❌ Error fetching order:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error fetching order',
-        error: err.message 
+        error: err.message
       });
     }
   }
 
   // Create order from checkout
   static async create(req, res) {
-    const { 
-      user_id, 
-      total, 
-      subtotal, 
-      tax, 
-      shipping, 
-      delivery_method, 
+    const {
+      user_id,
+      total,
+      subtotal,
+      tax,
+      shipping,
+      delivery_method,
       payment_method,
       customer_info,
       notes,
-      products 
+      products
     } = req.body;
 
     console.log('📦 Creating order with data:', {
@@ -73,24 +94,24 @@ class OrderController {
     }
 
     try {
-      const result = await Order.create({ 
-        user_id, 
-        total, 
-        subtotal, 
-        tax, 
+      const result = await Order.create({
+        user_id,
+        total,
+        subtotal,
+        tax,
         shipping,
         delivery_method,
         payment_method,
         customer_info,
         notes,
-        products 
+        products
       });
 
       console.log('✅ Order created:', result.order_number);
 
       // Get complete order with items for email
       const completeOrder = await Order.findById(result.id);
-      
+
       // Send confirmation email to customer (optional - comment out if email not configured)
       try {
         await EmailService.sendOrderConfirmation({
@@ -105,7 +126,7 @@ class OrderController {
       } catch (emailErr) {
         console.log('⚠️ Email not sent (not configured):', emailErr.message);
       }
-      
+
       res.status(201).json({
         id: result.id,
         order_number: result.order_number,
@@ -113,9 +134,9 @@ class OrderController {
       });
     } catch (err) {
       console.error('❌ Error creating order:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error creating order',
-        error: err.message 
+        error: err.message
       });
     }
   }
@@ -129,14 +150,14 @@ class OrderController {
     const validPaymentStatuses = ['unpaid', 'paid', 'refunded'];
 
     if (status && !validStatuses.includes(status)) {
-      return res.status(400).json({ 
-        message: 'Invalid status. Valid statuses: ' + validStatuses.join(', ') 
+      return res.status(400).json({
+        message: 'Invalid status. Valid statuses: ' + validStatuses.join(', ')
       });
     }
 
     if (payment_status && !validPaymentStatuses.includes(payment_status)) {
-      return res.status(400).json({ 
-        message: 'Invalid payment status. Valid: ' + validPaymentStatuses.join(', ') 
+      return res.status(400).json({
+        message: 'Invalid payment status. Valid: ' + validPaymentStatuses.join(', ')
       });
     }
 
@@ -177,17 +198,17 @@ class OrderController {
           console.log('⚠️ Email not sent:', emailErr.message);
         }
       }
-      
-      res.json({ 
+
+      res.json({
         message: 'Order updated successfully',
         status: status || order.status,
         payment_status: payment_status || order.payment_status
       });
     } catch (err) {
       console.error('❌ Error updating order:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error updating order',
-        error: err.message 
+        error: err.message
       });
     }
   }
@@ -224,15 +245,15 @@ class OrderController {
         }
       }
 
-      res.json({ 
+      res.json({
         message: 'Order validated successfully',
         status: 'confirmed'
       });
     } catch (err) {
       console.error('❌ Error validating order:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error validating order',
-        error: err.message 
+        error: err.message
       });
     }
   }
@@ -247,13 +268,13 @@ class OrderController {
       }
 
       await Order.delete(req.params.id);
-      
+
       res.json({ message: 'Order deleted successfully' });
     } catch (err) {
       console.error('❌ Error deleting order:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error deleting order',
-        error: err.message 
+        error: err.message
       });
     }
   }
@@ -265,9 +286,9 @@ class OrderController {
       res.json(stats);
     } catch (err) {
       console.error('❌ Error getting stats:', err);
-      res.status(500).json({ 
+      res.status(500).json({
         message: 'Error getting statistics',
-        error: err.message 
+        error: err.message
       });
     }
   }

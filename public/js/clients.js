@@ -396,7 +396,6 @@ const ClientsManager = {
     showClientModal: function(client = null) {
         const isEdit = !!client;
         const title = isEdit ? 'Modifier Utilisateur' : 'Ajouter Utilisateur';
-        
         const modalHTML = `
             <div class="modal" id="clientModal">
                 <div class="modal-content" style="max-width: 500px;">
